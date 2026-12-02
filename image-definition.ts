@@ -16,6 +16,13 @@ export function imageDefinition(bb: Pick<BbPluginApi, "storage">) {
     async set(dockerfile: string) {
       const value = dockerfileSchema.parse(dockerfile);
       await readStandardImage(value);
+      // Saving launch options (or the settings page) sends the Default
+      // Dockerfile back unchanged. Storing that copy would pin it, so later
+      // plugin versions' bundled Dockerfile would no longer apply.
+      if (value === (await readStandardDockerfile())) {
+        await bb.storage.kv.delete(key);
+        return { dockerfile: value, customized: false };
+      }
       await bb.storage.kv.set(key, value);
       return { dockerfile: value, customized: true };
     },

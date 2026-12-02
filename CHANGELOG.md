@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 — 2026-12-02
+
+- Fix (also in upstream): saving sandbox presets or images stored the
+  unchanged Default Dockerfile as a customization, so later plugin versions'
+  bundled Dockerfile (e.g. a new Tailscale pin) no longer applied. Saving the
+  bundled Dockerfile now clears the customization instead.
+
 ## 0.3.0 — 2026-12-02
 
 - Tailscale: new settings `tailscaleOAuthClientId`,

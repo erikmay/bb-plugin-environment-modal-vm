@@ -964,6 +964,29 @@ it("refuses an older snapshot when running compute disappears unexpectedly", asy
   expect(test.backend.creates).toHaveLength(1);
 });
 
+it("does not pin the bundled Dockerfile when saving launch options", async () => {
+  const test = await setup();
+  const options = (await test.harness.behavior.callRpc(
+    "launch.options",
+    {},
+  )) as { presets: unknown[]; images: unknown[] };
+  await test.harness.behavior.callRpc("image.set", {
+    dockerfile: "FROM node:22-bookworm-slim\nRUN echo custom\n",
+  });
+  await test.harness.behavior.callRpc("launch.options.set", {
+    ...options,
+    presets: [{ name: "Standard", cpu: 2, memoryMiB: 8192 }],
+  });
+  expect(
+    await test.harness.behavior.callRpc("image.definition", {}),
+  ).toMatchObject({ customized: false });
+  expect(
+    await test.harness.behavior.callRpc("image.set", {
+      dockerfile: (options.images[0] as { dockerfile: string }).dockerfile,
+    }),
+  ).toMatchObject({ customized: false });
+});
+
 it("validates and persists a Dockerfile override used by new machines, then resets it", async () => {
   const test = await setup();
   const dockerfile =
