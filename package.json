@@ -1,16 +1,17 @@
 {
-  "name": "bb-plugin-environment-modal-sandbox",
-  "version": "0.1.0",
-  "private": true,
+  "name": "bb-plugin-environment-modal-vm",
+  "version": "0.2.0",
   "type": "module",
-  "description": "Run bb threads in on-demand, isolated sandboxes",
+  "description": "bb plugin: run bb threads in Modal sandboxes, with or without a project (fork of bb's built-in Modal Sandbox)",
+  "license": "MIT",
+  "author": "Erik May (https://github.com/erikmay)",
   "engines": {
-    "bb": ">=0.0",
-    "bbPluginSdk": ">=0.4.102"
+    "bb": ">=0.50",
+    "bbPluginSdk": ">=0.6.157"
   },
   "bb": {
-    "name": "Modal Sandbox [Experimental]",
-    "description": "Run bb threads in on-demand, isolated sandboxes",
+    "name": "Modal Sandbox (fork) [Experimental]",
+    "description": "Run bb threads in Modal sandboxes, with or without a project",
     "branding": {
       "icon": "./modal-logo.svg"
     },
@@ -21,7 +22,11 @@
     "app": "./app.tsx"
   },
   "keywords": [
-    "bb-plugin"
+    "bb-plugin",
+    "bb",
+    "modal",
+    "sandbox",
+    "machine-provider"
   ],
   "scripts": {
     "test": "vitest run --config vitest.config.ts",

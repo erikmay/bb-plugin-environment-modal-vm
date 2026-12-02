@@ -48,6 +48,12 @@ export interface SandboxBackendDefinition<Inputs> {
   displayName: string;
   description: string;
   environmentDescription: string;
+  /**
+   * When set, also registers a `<id>-workspace` environment that pairs this
+   * machine provider with bb's Personal workspace, for threads without a
+   * project ("Don't work in a project").
+   */
+  projectlessEnvironmentDescription?: string;
   runtimeName: string;
   icon: string;
   ephemeral: boolean;

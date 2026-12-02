@@ -5,7 +5,7 @@ description: Connect Modal and create reusable cloud machines with the bundled s
 
 # Modal machines
 
-1. Install `builtin:environment-modal-sandbox` and configure `tokenId` and
+1. Install this fork (`environment-modal-vm`, replaces `builtin:environment-modal-sandbox`) and configure `tokenId` and
    `tokenSecret` in plugin Settings. Do not print credentials. `appName` defaults
    to `bb-sandboxes`. The plugin page defines named sandbox size presets and
    images; the initial Default image contains the bundled Dockerfile.
@@ -132,6 +132,12 @@ The same option appears once in the environment picker. Existing sandbox hosts
 retain their normal checkout/worktree choices. Machine creation, checkout setup
 and environment setup report into the thread's provisioning details. A clone
 failure keeps the machine for retry or explicit removal.
+
+### New projectless thread with a new sandbox
+
+Use `bb thread spawn --project proj_personal --environment-provider modal-sandbox-workspace --prompt "..."`.
+It creates a Modal machine and a Personal workspace directory on it; nothing is
+cloned. In the app: "No project" in the new-thread picker, then "Modal Sandbox".
 
 ## Allocation cleanup
 

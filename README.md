@@ -1,3 +1,35 @@
+# Modal Sandbox for bb (fork)
+
+A fork of bb's built-in **Modal Sandbox** plugin
+(`plugins/environment-modal-sandbox` in [get-bb/bb](https://github.com/get-bb/bb)).
+Everything below the fork notes is upstream's README and still applies.
+
+## What the fork changes
+
+- **Threads without a project.** Besides "Modal Sandbox" for projects, the
+  plugin registers `modal-sandbox-workspace`: bb's Personal workspace in a new
+  Modal sandbox. Pick **Modal Sandbox** in the environment picker after
+  choosing "No project" (same as the exe.dev plugin's `exe-dev-workspace`).
+  The sandbox retires when its last thread is archived.
+
+## Install (replaces the built-in)
+
+The fork keeps upstream's machine provider id (`modal-sandbox`), CLI command
+(`bb modal`) and environment ids, so it cannot run next to the built-in:
+
+```sh
+bb plugin disable environment-modal-sandbox
+bb plugin install ~/Code/bb-plugins/bb-plugin-environment-modal-vm --yes
+npm run build && bb plugin reload environment-modal-vm
+```
+
+Settings belong to the plugin id, so set `tokenId` / `tokenSecret` again under
+Settings → Plugins → Modal Sandbox (fork). Plugin storage (saved Dockerfile,
+presets, extra images, allocation tracking) also starts empty. To go back:
+`bb plugin remove environment-modal-vm && bb plugin enable environment-modal-sandbox`.
+
+---
+
 # Modal sandbox
 
 Run reusable BB machines in Modal. Install the optional official plugin, connect

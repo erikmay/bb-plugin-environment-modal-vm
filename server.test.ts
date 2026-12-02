@@ -21,7 +21,7 @@ import { modalLaunchOptionsSchema } from "./launch-options.js";
 import { createModalSandboxPlugin } from "./server.js";
 import { PROVIDER_ID } from "./provider-id.js";
 
-const PLUGIN_ID = "environment-modal-sandbox";
+const PLUGIN_ID = "environment-modal-vm";
 const HOST_ID = "host_modal";
 const SETTINGS = {
   tokenId: "tok-id",
@@ -49,7 +49,6 @@ function host(status: Host["status"]): Host {
     },
     maxPermissionMode: "full",
     lastSeenAt: null,
-    route: null,
     lastRejectedProtocolVersion: null,
     createdAt: 1,
     updatedAt: 1,
@@ -264,6 +263,20 @@ function createContext(
 }
 
 describe("Modal machine provider", () => {
+  it("offers Modal sandboxes for project and projectless threads", async () => {
+    const harness = await setup({});
+    const compositions = harness.harness.registrations.environmentCompositions;
+    expect(compositions.get(PROVIDER_ID)).toMatchObject({
+      machineProviderId: PROVIDER_ID,
+      environmentProviderId: "project-checkout",
+    });
+    expect(compositions.get(`${PROVIDER_ID}-workspace`)).toMatchObject({
+      displayName: "Modal Sandbox",
+      machineProviderId: PROVIDER_ID,
+      environmentProviderId: "personal-workspace",
+    });
+  });
+
   it("reports setup-required without credentials", async () => {
     const harness = await setup({});
     await expect(harness.provider.availability?.()).resolves.toMatchObject({

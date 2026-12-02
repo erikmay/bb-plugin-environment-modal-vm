@@ -201,6 +201,8 @@ export function createModalSandboxBackend(
       description: "Create a sandbox in your Modal account.",
       environmentDescription:
         "Create a project checkout in a new Modal sandbox.",
+      projectlessEnvironmentDescription:
+        "Create a personal workspace in a new Modal sandbox.",
       runtimeName: "Modal",
       icon: "./modal-logo.svg",
       ephemeral: true,

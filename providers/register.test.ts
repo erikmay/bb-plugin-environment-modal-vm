@@ -70,6 +70,11 @@ it("registers a non-Modal backend through the shared extension point", async () 
     machineProviderId: "example-sandbox",
     environmentProviderId: "project-checkout",
   });
+  expect(
+    harness.registrations.environmentCompositions.has(
+      "example-sandbox-workspace",
+    ),
+  ).toBe(false);
   const checkpoint = vi.fn(async (_resource: JsonValue) => {});
   await expect(
     machine?.create({
@@ -89,4 +94,38 @@ it("registers a non-Modal backend through the shared extension point", async () 
     bootstrap.mock.invocationCallOrder[0]!,
   );
   expect(onConnected).toHaveBeenCalledWith("host_example");
+});
+
+it("registers a projectless environment when the backend describes one", () => {
+  const backend = {
+    definition: {
+      id: "example-sandbox",
+      displayName: "Example Sandbox",
+      description: "Create an example sandbox.",
+      environmentDescription: "Create a checkout in an example sandbox.",
+      projectlessEnvironmentDescription:
+        "Create a personal workspace in an example sandbox.",
+      runtimeName: "Example",
+      icon: "Box",
+      ephemeral: true,
+      inputs: inputsSchema,
+    },
+  } as unknown as SandboxBackend<Inputs, Resource>;
+  const { bb, harness } = createFakePluginHost({ pluginId: "test-plugin" });
+
+  registerSandboxBackend(bb, backend, { now: () => 1, onConnected: async () => {} });
+
+  expect(
+    harness.registrations.environmentCompositions.get("example-sandbox"),
+  ).toMatchObject({ environmentProviderId: "project-checkout" });
+  expect(
+    harness.registrations.environmentCompositions.get(
+      "example-sandbox-workspace",
+    ),
+  ).toMatchObject({
+    displayName: "Example Sandbox",
+    description: "Create a personal workspace in an example sandbox.",
+    machineProviderId: "example-sandbox",
+    environmentProviderId: "personal-workspace",
+  });
 });
