@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — 2026-12-02
+
+- Requires bb 0.51 or later: `@get-bb/plugin-sdk` 0.6.216 (was 0.6.157),
+  `engines.bb` `>=0.51`, `engines.bbPluginSdk` `>=0.6.216`. Rechecked against
+  upstream at get-bb/bb `4d7a9af` (bb 0.51.0): no functional upstream changes
+  to port, vendored registry components unchanged. The test host fixture has
+  `route` again, as upstream.
+
 ## 0.3.1 — 2026-12-02
 
 - Fix (also in upstream): saving sandbox presets or images stored the
