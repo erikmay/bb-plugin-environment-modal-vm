@@ -113,7 +113,10 @@ it("registers a projectless environment when the backend describes one", () => {
   } as unknown as SandboxBackend<Inputs, Resource>;
   const { bb, harness } = createFakePluginHost({ pluginId: "test-plugin" });
 
-  registerSandboxBackend(bb, backend, { now: () => 1, onConnected: async () => {} });
+  registerSandboxBackend(bb, backend, {
+    now: () => 1,
+    onConnected: async () => {},
+  });
 
   expect(
     harness.registrations.environmentCompositions.get("example-sandbox"),
@@ -128,4 +131,62 @@ it("registers a projectless environment when the backend describes one", () => {
     machineProviderId: "example-sandbox",
     environmentProviderId: "personal-workspace",
   });
+});
+
+it("logs failed creates and removals so bb plugin logs shows them", async () => {
+  const backend = {
+    definition: {
+      id: "example-sandbox",
+      displayName: "Example Sandbox",
+      description: "Create an example sandbox.",
+      environmentDescription: "Create a checkout in an example sandbox.",
+      runtimeName: "Example",
+      icon: "Box",
+      ephemeral: true,
+      inputs: inputsSchema,
+    },
+    parseInputs: (value: unknown) => inputsSchema.parse(value),
+    parseResource: (value: unknown) => resourceSchema.parse(value),
+    async create() {
+      throw new Error("quota exceeded");
+    },
+    async remove() {
+      throw new Error("vendor unavailable");
+    },
+  } as unknown as SandboxBackend<Inputs, Resource>;
+  const { bb, harness } = createFakePluginHost({ pluginId: "test-plugin" });
+  registerSandboxBackend(bb, backend, {
+    now: () => 1,
+    onConnected: async () => {},
+  });
+  const machine = harness.registrations.machineProviders.get("example-sandbox");
+
+  await expect(
+    machine?.create({
+      key: "allocation-key",
+      attempt: 1,
+      inputs: { size: "small" },
+      report,
+      signal: new AbortController().signal,
+      checkpoint: async () => {},
+    }),
+  ).resolves.toEqual({ status: "failed", message: "quota exceeded" });
+  await expect(
+    machine?.remove({
+      hostId: "host_example",
+      resource: { key: "allocation-key", instanceId: "example-1" },
+      report,
+      signal: new AbortController().signal,
+    }),
+  ).resolves.toEqual({ status: "failed", message: "vendor unavailable" });
+  expect(harness.logEntries).toEqual([
+    {
+      level: "warn",
+      message: "Example create failed for key allocation-key: quota exceeded",
+    },
+    {
+      level: "warn",
+      message: "Example remove failed for host_example: vendor unavailable",
+    },
+  ]);
 });

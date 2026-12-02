@@ -7,6 +7,10 @@
   upstream at get-bb/bb `4d7a9af` (bb 0.51.0): no functional upstream changes
   to port, vendored registry components unchanged. The test host fixture has
   `route` again, as upstream.
+- Failed sandbox creates, cleanups and removals are now also written to
+  `bb plugin logs environment-modal-vm` (bb records thrown failures there
+  itself, but these are returned as results). Suspend and resume failures
+  were already logged by bb.
 
 ## 0.3.1 — 2026-12-02
 

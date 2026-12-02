@@ -30,6 +30,10 @@ Everything below the fork notes is upstream's README and still applies.
   network as before. Tailscale is installed at startup from the official
   static build (SHA-256 checked) unless the image already has it.
 
+- **Failures in `bb plugin logs`.** Failed sandbox creates, cleanups and
+  removals are logged (`bb plugin logs environment-modal-vm`), not only shown
+  on the machine.
+
 ## Install (replaces the built-in)
 
 The fork keeps upstream's machine provider id (`modal-sandbox`), CLI command

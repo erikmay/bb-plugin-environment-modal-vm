@@ -16,6 +16,9 @@ and listed in `CHANGELOG.md` and the README's "What the fork changes".
   ephemeral keys, `tailscale logout` before stop). Mirrors the exe.dev
   plugin's `tailscale.ts`/`ensureTailnet`, but with userspace networking and
   a `tailscale nc` forwarder, because gVisor rejects `IFF_VNET_HDR`.
+- `providers/register.ts`: failed create/cleanup/remove results are also
+  logged (`bb.log.warn`), so `bb plugin logs` shows them; bb logs only thrown
+  failures.
 - `package.json`: own plugin id `environment-modal-vm` (bundled ids are
   reserved), no workspace packages, SDK pinned to the running bb (0.6.216,
   bb 0.51).
