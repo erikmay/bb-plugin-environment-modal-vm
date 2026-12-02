@@ -22,6 +22,14 @@ import {
   type ModalSandboxClientFactory,
   type ModalSandboxHandle,
 } from "./client.js";
+import {
+  authKeyForJoin,
+  ensureTailnet,
+  leaveTailnet,
+  tailnetHostname,
+  tailnetServer,
+  type Fetch,
+} from "./tailnet.js";
 import type {
   SandboxBackend,
   SandboxLifecycleContext,
@@ -70,6 +78,9 @@ export interface ModalSandboxBackendDeps {
   launchOptions: ModalLaunchOptionsStore;
   now: () => number;
   sleep: (delayMs: number) => Promise<void>;
+  /** The address machines use to reach the bb server (for the tailnet join). */
+  serverUrl?: () => Promise<string | null>;
+  fetch?: Fetch;
 }
 
 const MODAL_API_RETRY_LIMIT = 3;
@@ -166,6 +177,50 @@ export function createModalSandboxBackend(
       if (byId !== null) return byId;
     }
     return client.fromName(resource.appName, resource.key);
+  }
+
+  /**
+   * With a Tailscale OAuth client configured, puts the sandbox on the tailnet
+   * before bb bootstraps its daemon, so a bb server served only on the
+   * tailnet is reachable. Without one, sandboxes behave as upstream.
+   */
+  async function joinTailnet(
+    sandbox: ModalSandboxHandle,
+    resolved: ResolvedSettings,
+    key: string,
+    context: SandboxOperationContext,
+  ): Promise<void> {
+    const tailnet = resolved.tailnet;
+    if (tailnet === null) return;
+    const server = tailnetServer(
+      deps.serverUrl === undefined
+        ? null
+        : await deps.serverUrl().catch(() => null),
+    );
+    await ensureTailnet(
+      sandbox,
+      {
+        authKey: () =>
+          authKeyForJoin(tailnet, {
+            ...(deps.fetch === undefined ? {} : { fetch: deps.fetch }),
+            signal: context.signal,
+          }),
+        tags: tailnet.tags,
+        hostname: tailnetHostname(key),
+        server,
+      },
+      context.report,
+      context.signal,
+    );
+  }
+
+  async function leaveTailnetIfJoined(
+    sandbox: ModalSandboxHandle,
+    resolved: ResolvedSettings,
+    signal: AbortSignal,
+  ): Promise<void> {
+    if (resolved.tailnet === null) return;
+    await leaveTailnet(sandbox, signal);
   }
 
   async function deletePendingSnapshots(
@@ -297,6 +352,8 @@ export function createModalSandboxBackend(
       };
       await context.checkpoint(resource);
       context.signal.throwIfAborted();
+      await joinTailnet(sandbox, resolved, context.key, context);
+      context.signal.throwIfAborted();
       return { resource, executor: createModalSandboxExecutor(sandbox) };
     },
     async reconcileCleanup(context: SandboxOperationContext & { key: string }) {
@@ -305,6 +362,7 @@ export function createModalSandboxBackend(
       const client = clientFor(resolved);
       for await (const sandbox of client.listByKey(context.key)) {
         context.signal.throwIfAborted();
+        await leaveTailnetIfJoined(sandbox, resolved, context.signal);
         await sandbox.terminate();
         if ((await client.fromId(sandbox.sandboxId)) !== null) {
           throw new Error(
@@ -351,6 +409,7 @@ export function createModalSandboxBackend(
         ],
       } satisfies ModalMachineResource;
       await context.checkpoint(checkpoint);
+      await leaveTailnetIfJoined(sandbox, resolved, context.signal);
       await sandbox.terminate();
       context.report.log(
         `Terminated Modal sandbox ${sandbox.sandboxId} after its durable filesystem checkpoint`,
@@ -381,6 +440,7 @@ export function createModalSandboxBackend(
       }
       resource = { ...resource, sandboxId: sandbox.sandboxId };
       await context.checkpoint(resource);
+      await joinTailnet(sandbox, resolved, resource.key, context);
       return { resource, executor: createModalSandboxExecutor(sandbox) };
     },
     async remove(
@@ -388,7 +448,10 @@ export function createModalSandboxBackend(
     ): Promise<void> {
       const resolved = await requireSettings();
       const sandbox = await findSandbox(context.resource, resolved);
-      await sandbox?.terminate();
+      if (sandbox !== null) {
+        await leaveTailnetIfJoined(sandbox, resolved, context.signal);
+        await sandbox.terminate();
+      }
       const snapshots = new Set(context.resource.pendingSnapshotImageIds);
       if (context.resource.snapshotImageId !== null) {
         snapshots.add(context.resource.snapshotImageId);

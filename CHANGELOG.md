@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.0 — 2026-12-02
+
+- Tailscale: new settings `tailscaleOAuthClientId`,
+  `tailscaleOAuthClientSecret` and `tailscaleTags` (same as the exe.dev
+  plugin). When set, every new or restored sandbox joins your tailnet as an
+  ephemeral node with its own single-use, pre-approved, tagged, five-minute
+  auth key before bb bootstraps, so a bb server served only on the tailnet
+  works. The key reaches the sandbox on stdin, never on a command line or
+  disk; tailscaled keeps its state in memory, so no node key lands in a
+  snapshot. Suspend, remove and cleanup run `tailscale logout` first.
+- Modal sandboxes run in gVisor, which refuses the TUN flags Tailscale's
+  kernel mode needs (`IFF_VNET_HDR`), so tailscaled uses userspace
+  networking: a local forwarder (`tailscale nc`) serves the bb server's
+  hostname via `/etc/hosts`. Only bb's own traffic uses the tailnet.
+- The bundled Dockerfile installs Tailscale 1.104.7 (static build,
+  SHA-256 checked for amd64 and arm64); the runtime install, kept for custom
+  images, uses the same pinned build instead of "latest".
+- Plugin name without "(fork)".
+
 ## 0.2.0 — 2026-12-02
 
 - Forked from bb's built-in `environment-modal-sandbox` 0.1.0

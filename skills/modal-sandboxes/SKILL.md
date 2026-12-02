@@ -9,6 +9,11 @@ description: Connect Modal and create reusable cloud machines with the bundled s
    `tokenSecret` in plugin Settings. Do not print credentials. `appName` defaults
    to `bb-sandboxes`. The plugin page defines named sandbox size presets and
    images; the initial Default image contains the bundled Dockerfile.
+   For a bb server served only on a tailnet, also set
+   `tailscaleOAuthClientId`, `tailscaleOAuthClientSecret` and `tailscaleTags`:
+   each sandbox then joins as an ephemeral node (userspace networking; the
+   server hostname is forwarded through `tailscale nc` via `/etc/hosts`).
+   Provisioning logs show "Connecting the sandbox to the tailnet…".
 2. Run `bb modal account inspect --json` to test the connection without allocating
    compute. Exit status 1 means configuration or connection failed; the JSON gives
    a secret-free message. SDK callers use the plugin's `modalRpcContract`

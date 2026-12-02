@@ -1,8 +1,8 @@
 {
   "name": "bb-plugin-environment-modal-vm",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
-  "description": "bb plugin: run bb threads in Modal sandboxes, with or without a project (fork of bb's built-in Modal Sandbox)",
+  "description": "bb plugin: run bb threads in Modal sandboxes, with or without a project, optionally on your tailnet (based on bb's built-in Modal Sandbox)",
   "license": "MIT",
   "author": "Erik May (https://github.com/erikmay)",
   "engines": {
@@ -10,7 +10,7 @@
     "bbPluginSdk": ">=0.6.157"
   },
   "bb": {
-    "name": "Modal Sandbox (fork) [Experimental]",
+    "name": "Modal Sandbox [Experimental]",
     "description": "Run bb threads in Modal sandboxes, with or without a project",
     "branding": {
       "icon": "./modal-logo.svg"

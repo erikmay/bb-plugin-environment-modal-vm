@@ -51,6 +51,8 @@ export function createModalSandboxPlugin(
       launchOptions,
       now: deps.now,
       sleep: deps.sleep,
+      serverUrl: async () =>
+        (await bb.sdk.system.config()).generalSettings.machineServerUrl,
     });
 
     bb.onDispose(() => backend.close());

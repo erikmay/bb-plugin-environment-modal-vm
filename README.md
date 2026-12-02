@@ -1,4 +1,4 @@
-# Modal Sandbox for bb (fork)
+# Modal Sandbox for bb
 
 A fork of bb's built-in **Modal Sandbox** plugin
 (`plugins/environment-modal-sandbox` in [get-bb/bb](https://github.com/get-bb/bb)).
@@ -11,6 +11,24 @@ Everything below the fork notes is upstream's README and still applies.
   Modal sandbox. Pick **Modal Sandbox** in the environment picker after
   choosing "No project" (same as the exe.dev plugin's `exe-dev-workspace`).
   The sandbox retires when its last thread is archived.
+- **Tailscale.** For a bb server reachable only on your tailnet, set a
+  Tailscale OAuth client (Settings → Plugins → Modal Sandbox →
+  `tailscaleOAuthClientId`, `tailscaleOAuthClientSecret`, `tailscaleTags`,
+  default `tag:bb-sandbox`). The client needs the `auth_keys` scope and must
+  own the tags; your tailnet policy should let those tags reach only the bb
+  server. Every new or restored sandbox then joins as an ephemeral node with a
+  single-use, five-minute key (sent on stdin) and leaves with
+  `tailscale logout` before it is paused or removed. The server URL
+  (Settings → Machines → Server URL) must use a hostname such as
+  `https://bb.<tailnet>.ts.net`.
+
+  How: Modal sandboxes run in gVisor, which refuses the TUN flags Tailscale's
+  kernel mode needs, so `tailscaled` runs with userspace networking and
+  in-memory state. A small forwarder on `127.0.0.1:<port>` (`tailscale nc`)
+  plus an `/etc/hosts` entry make the server's hostname reach bb over the
+  tailnet with TLS untouched; everything else in the sandbox uses Modal's
+  network as before. Tailscale is installed at startup from the official
+  static build (SHA-256 checked) unless the image already has it.
 
 ## Install (replaces the built-in)
 
@@ -24,7 +42,7 @@ npm run build && bb plugin reload environment-modal-vm
 ```
 
 Settings belong to the plugin id, so set `tokenId` / `tokenSecret` again under
-Settings → Plugins → Modal Sandbox (fork). Plugin storage (saved Dockerfile,
+Settings → Plugins → Modal Sandbox. Plugin storage (saved Dockerfile,
 presets, extra images, allocation tracking) also starts empty. To go back:
 `bb plugin remove environment-modal-vm && bb plugin enable environment-modal-sandbox`.
 

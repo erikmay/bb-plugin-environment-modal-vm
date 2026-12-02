@@ -31,3 +31,56 @@ describe("idle hibernation", () => {
     });
   });
 });
+
+describe("tailnet", () => {
+  it("is off without an OAuth client", () => {
+    expect(resolveSettings(settings())).toMatchObject({
+      ok: true,
+      settings: { tailnet: null },
+    });
+  });
+
+  it("resolves an OAuth client with trimmed tags", () => {
+    expect(
+      resolveSettings(
+        settings({
+          tailscaleOAuthClientId: " client ",
+          tailscaleOAuthClientSecret: "tskey-client-abc",
+          tailscaleTags: "tag:bb-sandbox, tag:modal",
+        }),
+      ),
+    ).toMatchObject({
+      ok: true,
+      settings: {
+        tailnet: {
+          clientId: "client",
+          clientSecret: "tskey-client-abc",
+          tags: ["tag:bb-sandbox", "tag:modal"],
+        },
+      },
+    });
+  });
+
+  it("rejects half a client, a non-client secret and untagged joins", () => {
+    expect(
+      resolveSettings(settings({ tailscaleOAuthClientId: "client" })),
+    ).toMatchObject({ ok: false });
+    expect(
+      resolveSettings(
+        settings({
+          tailscaleOAuthClientId: "client",
+          tailscaleOAuthClientSecret: "tskey-auth-abc",
+        }),
+      ),
+    ).toMatchObject({ ok: false });
+    expect(
+      resolveSettings(
+        settings({
+          tailscaleOAuthClientId: "client",
+          tailscaleOAuthClientSecret: "tskey-client-abc",
+          tailscaleTags: "bb-sandbox",
+        }),
+      ),
+    ).toMatchObject({ ok: false });
+  });
+});
