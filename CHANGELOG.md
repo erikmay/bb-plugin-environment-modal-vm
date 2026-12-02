@@ -11,6 +11,11 @@
   `bb plugin logs environment-modal-vm` (bb records thrown failures there
   itself, but these are returned as results). Suspend and resume failures
   were already logged by bb.
+- Marketplace listing: plugin name "Modal Sandbox" (without
+  "[Experimental]"), a new description, category `cloud-and-remote`, search
+  tags, `PLUGIN_OVERVIEW.md`, two screenshots, and `repository`, `homepage`
+  and `bugs` pointing at github.com/erikmay/bb-plugin-environment-modal-vm.
+  The README installs from that repository.
 
 ## 0.3.1 — 2026-12-02
 

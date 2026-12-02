@@ -22,6 +22,9 @@ and listed in `CHANGELOG.md` and the README's "What the fork changes".
 - `package.json`: own plugin id `environment-modal-vm` (bundled ids are
   reserved), no workspace packages, SDK pinned to the running bb (0.6.216,
   bb 0.51).
+- `package.json` `bb`/`bbMarketplace`/`keywords`, `PLUGIN_OVERVIEW.md`,
+  `screenshots/`: the public marketplace listing (name "Modal Sandbox",
+  category `cloud-and-remote`). Keep the description and overview in step.
 - `components/`, `lib/`: vendored from bb's component registry
   (`packages/plugin-registry/r`), not edited by hand.
 
@@ -38,6 +41,16 @@ the agent run `hostname; pwd`, pause and resume (`bb machine suspend|resume`),
 archive it and confirm the machine is gone (`bb machine list`). Creating
 sandboxes costs Modal usage.
 
+## Storage
+
+Settings, including the secret ones (`tokenId`, `tokenSecret`,
+`tailscaleOAuthClientSecret`), live in bb's settings store; bb keeps secret
+values as 0600 files in `<dataDir>/plugins/environment-modal-vm/secrets/`.
+Presets, images, idle clocks and allocation tracking are kv records. The
+plugin keeps no files of its own, so it does not use
+`bb.storage.experimental_directory()`; use that for any future cache,
+download or export, not for settings.
+
 ## Invariants (tailnet)
 
 - Auth keys are single use, ephemeral, pre-approved, tagged, five minutes;
@@ -48,6 +61,15 @@ sandboxes costs Modal usage.
 - Join after the resource checkpoint and before bb bootstraps; leave after a
   successful snapshot and before terminate. Leaving never blocks a stop.
 - Without a Tailscale client the plugin behaves exactly as upstream.
+
+## Releasing
+
+Bump `package.json` (minor for features, patch for fixes) with a
+`CHANGELOG.md` section, run typecheck, tests, `bb plugin build` and
+`bb plugin publish --check`, then tag `vX.Y.Z` on the release commit. The
+marketplace reads the listing from the highest `v` tag of
+`github.com/erikmay/bb-plugin-environment-modal-vm` (topic `bb-plugin`).
+Never move a tag.
 
 ## Syncing with upstream
 

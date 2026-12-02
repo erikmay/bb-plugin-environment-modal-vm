@@ -5,13 +5,21 @@
   "description": "bb plugin: run bb threads in Modal sandboxes, with or without a project, optionally on your tailnet (based on bb's built-in Modal Sandbox)",
   "license": "MIT",
   "author": "Erik May (https://github.com/erikmay)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/erikmay/bb-plugin-environment-modal-vm.git"
+  },
+  "homepage": "https://github.com/erikmay/bb-plugin-environment-modal-vm#readme",
+  "bugs": {
+    "url": "https://github.com/erikmay/bb-plugin-environment-modal-vm/issues"
+  },
   "engines": {
     "bb": ">=0.51",
     "bbPluginSdk": ">=0.6.216"
   },
   "bb": {
-    "name": "Modal Sandbox [Experimental]",
-    "description": "Run bb threads in Modal sandboxes, with or without a project",
+    "name": "Modal Sandbox",
+    "description": "Run each bb thread in its own Modal cloud sandbox that snapshots and stops after 15 idle minutes, with or without a project.",
     "branding": {
       "icon": "./modal-logo.svg"
     },
@@ -21,12 +29,24 @@
     ],
     "app": "./app.tsx"
   },
+  "bbMarketplace": {
+    "category": "cloud-and-remote",
+    "screenshots": [
+      "./screenshots/composer-size-presets.png",
+      "./screenshots/settings-sizes-and-images.png"
+    ]
+  },
   "keywords": [
     "bb-plugin",
     "bb",
     "modal",
     "sandbox",
-    "machine-provider"
+    "remote-machine",
+    "machine-provider",
+    "isolation",
+    "dockerfile",
+    "tailscale",
+    "snapshots"
   ],
   "scripts": {
     "test": "vitest run --config vitest.config.ts",

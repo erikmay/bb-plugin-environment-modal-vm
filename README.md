@@ -41,9 +41,12 @@ The fork keeps upstream's machine provider id (`modal-sandbox`), CLI command
 
 ```sh
 bb plugin disable environment-modal-sandbox
-bb plugin install ~/Code/bb-plugins/bb-plugin-environment-modal-vm --yes
-npm run build && bb plugin reload environment-modal-vm
+bb plugin install git:https://github.com/erikmay/bb-plugin-environment-modal-vm.git@^0.4.0
 ```
+
+From a checkout instead: `bb plugin install path:.`, then
+`npm run build && bb plugin reload environment-modal-vm` after changes.
+Requires bb 0.51 or later.
 
 Settings belong to the plugin id, so set `tokenId` / `tokenSecret` again under
 Settings → Plugins → Modal Sandbox. Plugin storage (saved Dockerfile,
