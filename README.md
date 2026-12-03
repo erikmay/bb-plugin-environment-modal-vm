@@ -18,9 +18,11 @@ Everything below the fork notes is upstream's README and still applies.
   own the tags; your tailnet policy should let those tags reach only the bb
   server. Every new or restored sandbox then joins as an ephemeral node with a
   single-use, five-minute key (sent on stdin) and leaves with
-  `tailscale logout` before it is paused or removed. The server URL
-  (Settings → Machines → Server URL) must use a hostname such as
-  `https://bb.<tailnet>.ts.net`.
+  `tailscale logout` before it is paused or removed. The sandbox reaches bb
+  at Settings → Machines → Server URL if set, else at the first available
+  private route, such as the Serve address of bb's Tailscale plugin
+  (`bb plugin install tailscale`, `bb tailscale setup`). Either must use a
+  hostname such as `https://bb.<tailnet>.ts.net`.
 
   How: Modal sandboxes run in gVisor, which refuses the TUN flags Tailscale's
   kernel mode needs, so `tailscaled` runs with userspace networking and

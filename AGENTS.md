@@ -11,6 +11,10 @@ and listed in `CHANGELOG.md` and the README's "What the fork changes".
   `providers/modal/backend.ts`: `projectlessEnvironmentDescription` registers
   `<id>-workspace` (Modal machine + `personal-workspace`). Same code as the
   exe.dev plugin (`../bb-plugin-environment-exe-dev`).
+- `server-url.ts`: the address a sandbox checks after joining the tailnet is
+  the manual Server URL, else the first available private overlay route
+  (Tailscale plugin), because bb fills `machineServerUrl` only from the manual
+  route. Same file as the exe.dev plugin's.
 - `configuration.ts`, `providers/modal/tailnet.ts`, `providers/modal/backend.ts`,
   `server.ts`: optional tailnet join (Tailscale OAuth client, single-use
   ephemeral keys, `tailscale logout` before stop). Mirrors the exe.dev

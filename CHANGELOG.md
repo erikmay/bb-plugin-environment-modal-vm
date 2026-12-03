@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1 — 2026-12-03
+
+- Tailnet join works with bb's Tailscale plugin alone: when Settings →
+  Machines → Server URL is empty, the sandbox checks the first available private
+  route (the Tailscale plugin's Serve address) instead of no address. bb
+  fills `machineServerUrl` only from the manual route, so a Tailscale-only
+  setup without a manual route failed with "Set the bb server address machines use" (`server-url.ts`).
+
 ## 0.4.0 — 2026-12-02
 
 - Requires bb 0.51 or later: `@get-bb/plugin-sdk` 0.6.216 (was 0.6.157),

@@ -120,7 +120,7 @@ export interface TailnetServer {
 export function tailnetServer(serverUrl: string | null): TailnetServer {
   if (serverUrl === null || serverUrl.trim().length === 0) {
     throw new Error(
-      "Set the bb server address machines use (Settings → Machines → Server URL) before Modal sandboxes join the tailnet.",
+      "Set the bb server address machines use (Settings → Machines → Server URL, or bb's Tailscale plugin with `bb tailscale setup`) before Modal sandboxes join the tailnet.",
     );
   }
   let url: URL;
@@ -346,7 +346,10 @@ export async function leaveTailnet(
       ],
       {
         timeoutMs: LEAVE_TIMEOUT_MS,
-        signal: AbortSignal.any([signal, AbortSignal.timeout(LEAVE_TIMEOUT_MS)]),
+        signal: AbortSignal.any([
+          signal,
+          AbortSignal.timeout(LEAVE_TIMEOUT_MS),
+        ]),
         maxOutputBytes: 4 * 1024,
       },
     );

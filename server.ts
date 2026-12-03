@@ -11,6 +11,7 @@ import {
   type ModalSandboxClientFactory,
 } from "./providers/modal/client.js";
 import { modalLaunchOptions } from "./launch-options.js";
+import { tailnetServerUrl } from "./server-url.js";
 import { createModalSandboxBackend } from "./providers/modal/backend.js";
 import { registerSandboxBackend } from "./providers/register.js";
 import { SANDBOX_LIFETIME_MS } from "./configuration.js";
@@ -51,8 +52,7 @@ export function createModalSandboxPlugin(
       launchOptions,
       now: deps.now,
       sleep: deps.sleep,
-      serverUrl: async () =>
-        (await bb.sdk.system.config()).generalSettings.machineServerUrl,
+      serverUrl: async () => tailnetServerUrl(await bb.sdk.system.config()),
     });
 
     bb.onDispose(() => backend.close());
