@@ -1,234 +1,156 @@
-# Modal Sandbox for bb
+# Modal Sandbox
 
-A fork of bb's built-in **Modal Sandbox** plugin
-(`plugins/environment-modal-sandbox` in [get-bb/bb](https://github.com/get-bb/bb)).
-Everything below the fork notes is upstream's README and still applies.
+Run each bb thread in its own Modal cloud sandbox that snapshots and stops after 15 idle minutes, with or without a project.
 
-## What the fork changes
+![Size presets for a new Modal sandbox in the bb composer](screenshots/composer-size-presets.png)
 
-- **Threads without a project.** Besides "Modal Sandbox" for projects, the
-  plugin registers `modal-sandbox-workspace`: bb's Personal workspace in a new
-  Modal sandbox. Pick **Modal Sandbox** in the environment picker after
-  choosing "No project" (same as the exe.dev plugin's `exe-dev-workspace`).
-  The sandbox retires when its last thread is archived.
-- **Tailscale.** For a bb server reachable only on your tailnet, set a
-  Tailscale OAuth client (Settings → Plugins → Modal Sandbox →
-  `tailscaleOAuthClientId`, `tailscaleOAuthClientSecret`, `tailscaleTags`,
-  default `tag:bb-sandbox`). The client needs the `auth_keys` scope and must
-  own the tags; your tailnet policy should let those tags reach only the bb
-  server. Every new or restored sandbox then joins as an ephemeral node with a
-  single-use, five-minute key (sent on stdin) and leaves with
-  `tailscale logout` before it is paused or removed. The sandbox reaches bb
-  at Settings → Machines → Server URL if set, else at the first available
-  private route, such as the Serve address of bb's Tailscale plugin
-  (`bb plugin install tailscale`, `bb tailscale setup`). Either must use a
-  hostname such as `https://bb.<tailnet>.ts.net`.
+Threads run in a fresh cloud sandbox in your Modal account instead of on your
+own computer: with your project checked out, or with a personal workspace for a
+thread without a project. An idle sandbox is saved as a snapshot and stopped;
+your next message starts it again from that snapshot. This is a fork of bb's
+built-in Modal Sandbox plugin (`plugins/environment-modal-sandbox` in
+[get-bb/bb](https://github.com/get-bb/bb)) and replaces it.
 
-  How: Modal sandboxes run in gVisor, which refuses the TUN flags Tailscale's
-  kernel mode needs, so `tailscaled` runs with userspace networking and
-  in-memory state. A small forwarder on `127.0.0.1:<port>` (`tailscale nc`)
-  plus an `/etc/hosts` entry make the server's hostname reach bb over the
-  tailnet with TLS untouched; everything else in the sandbox uses Modal's
-  network as before. Tailscale is installed at startup from the official
-  static build (SHA-256 checked) unless the image already has it.
+## What you get
 
-- **Failures in `bb plugin logs`.** Failed sandbox creates, cleanups and
-  removals are logged (`bb plugin logs environment-modal-vm`), not only shown
-  on the machine.
+- **Modal Sandbox in the environment picker:** for a project, and (new in the
+  fork) for "No project", where bb's Personal workspace runs in a new sandbox.
+- **Snapshot on idle:** after 15 idle minutes (configurable, or off) the
+  sandbox's filesystem is saved and compute stops; resume restores it.
+- **Sizes and images:** named CPU and memory presets, the bundled Dockerfile,
+  your own Dockerfiles or existing Modal images. With more than one, the
+  composer shows a picker.
+- **Tailnet join (fork):** optional, for a bb server reachable only over
+  Tailscale; each sandbox joins as an ephemeral node and leaves before it stops.
+- **`bb modal`:** test the account, edit and build the image, and try it in a
+  30-minute debug sandbox.
+- **Failures in `bb plugin logs` (fork):** failed sandbox creates, cleanups and
+  removals are logged, not only shown on the machine.
 
-## Install (replaces the built-in)
+![Sandbox size presets and the Default image's Dockerfile in the plugin settings](screenshots/settings-sizes-and-images.png)
 
-The fork keeps upstream's machine provider id (`modal-sandbox`), CLI command
-(`bb modal`) and environment ids, so it cannot run next to the built-in:
+## Requirements
 
-```sh
-bb plugin disable environment-modal-sandbox
-bb plugin install git:https://github.com/erikmay/bb-plugin-environment-modal-vm.git@^0.4.0
-```
+- bb ≥ 0.51, with bb's built-in Modal Sandbox plugin disabled: both use the
+  provider ids `modal-sandbox` / `modal-sandbox-workspace` and the `bb modal`
+  command.
+- A Modal account and API token. Image builds and running sandboxes are billed
+  as Modal usage; installing or connecting the plugin provisions nothing.
+- A route from the sandbox to your bb server (Settings → Machines → Server URL,
+  bb connect, or Tailscale).
+- For project threads: a Git remote for the project and credentials to clone
+  it.
+- Agent logins on the sandbox, for example bb's Account Pooler or
+  `CLAUDE_CODE_OAUTH_TOKEN` in Settings → Environment variables.
+- Optional: a Tailscale account and an OAuth client with the `auth_keys` scope.
 
-From a checkout instead: `bb plugin install path:.`, then
-`npm run build && bb plugin reload environment-modal-vm` after changes.
-Requires bb 0.51 or later.
+## Install
 
-Settings belong to the plugin id, so set `tokenId` / `tokenSecret` again under
-Settings → Plugins → Modal Sandbox. Plugin storage (saved Dockerfile,
-presets, extra images, allocation tracking) also starts empty. To go back:
+Disable the built-in plugin first:
+
+    bb plugin disable environment-modal-sandbox
+
+From the bb marketplace (bb-community):
+
+    bb plugin install environment-modal-vm
+
+Or straight from GitHub:
+
+    bb plugin install git:https://github.com/erikmay/bb-plugin-environment-modal-vm.git
+
+Then set `tokenId` and `tokenSecret` in Settings → Plugins → Modal Sandbox
+(settings belong to the plugin id, so values from the built-in do not carry
+over; plugin storage with the saved Dockerfile, presets and images also starts
+empty). Check the connection with `bb modal account inspect`. To go back:
 `bb plugin remove environment-modal-vm && bb plugin enable environment-modal-sandbox`.
 
----
+## Settings
 
-# Modal sandbox
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `tokenId` | – | Token id half of a Modal API token (secret) |
+| `tokenSecret` | – | Token secret half of the same token (secret) |
+| `appName` | `bb-sandboxes` | Modal app the sandboxes are created in |
+| `idleMinutes` | `15` | Snapshot and stop after this many idle minutes; 0 keeps it running until Modal's 24-hour limit |
+| `tailscaleOAuthClientId` | empty | Optional Tailscale OAuth client for the tailnet join |
+| `tailscaleOAuthClientSecret` | empty | Its secret, `tskey-client-…` (secret) |
+| `tailscaleTags` | `tag:bb-sandbox` | Comma-separated tags every sandbox joins with |
 
-Run reusable BB machines in Modal. Install the optional official plugin, connect
-its token in Settings → Plugins → Modal sandbox, select a project, and create a
-machine. The project picker exposes **New sandbox** under **New machine**.
+The plugin page also has **Sandbox sizes** (named CPU and memory presets;
+without one, sandboxes reserve 1 CPU and 2 GiB) and **Images** (the bundled
+Default Dockerfile first, then named Dockerfiles or Modal image IDs). One or
+zero choices use the default without a composer chip; several share one chip.
+Settings are read on every use, so changes apply without a reload.
 
-## Standard image
+## How it works
 
-Settings lets you edit, save, or reset the Dockerfile used for future machines
-across all projects. Agents can use the same saved definition through the CLI:
+bb creates the sandbox from the selected image, installs its daemon there over
+Modal exec, and connects it back to your bb server; for project threads it
+clones the project and runs its `.bb-env-setup.sh`. The image is named by the
+Dockerfile's SHA-256, built on first use and reused within the Modal account.
+See [docs/standard-image.md](docs/standard-image.md).
 
-```sh
-bb modal image show > Dockerfile
-bb modal image set --file ./Dockerfile
-bb modal image show --json
-bb modal image reset
-```
+A pause (manual, or after the idle time) stops the daemon, snapshots the
+filesystem and terminates compute; a resume starts a new sandbox from that
+snapshot without rerunning setup. Modal stops any sandbox after 24 hours, with
+no guaranteed final snapshot, so pause long-running work before then. A sandbox
+created with a thread is removed with its snapshots when its last thread is
+archived. See [docs/lifecycle.md](docs/lifecycle.md).
 
-Only one `FROM` followed by `RUN`, `ENV`, `WORKDIR`, or `USER` is supported.
-Comments and line breaks are preserved. There is no build context, `COPY`, `ADD`,
-or multi-stage build. Invalid definitions leave the saved version unchanged.
-Saving/resetting does not build or allocate compute; existing machines and their
-snapshots are unaffected. The last saved definition applies to new launches.
-The override is stored by this plugin and survives reloads; reset uses the bundled
-Dockerfile from the installed plugin version.
+### Tailscale
 
-`--file` resolves relative to the invoking CLI directory. In a BB thread it reads
-from that thread's host; without thread context it reads on the server's primary
-host. Remote callers without thread context can use the typed RPC with file text.
-All commands accept `--json` as the final flag. `image.definition`, `image.set`
-(input `{dockerfile}`), and `image.reset` are available through `modalRpcContract`
-and `sdk.plugins.callRpc`. They return `{dockerfile, customized}`. Definitions
-are limited to 65,536 characters. Editing needs no Modal credentials.
+With a Tailscale OAuth client set, every new or restored sandbox joins your
+tailnet with a single-use, five-minute key sent on stdin, and runs
+`tailscale logout` before it is paused or removed. gVisor rules out Tailscale's
+kernel mode, so `tailscaled` uses userspace networking with a local
+`tailscale nc` forwarder for the bb server's hostname only. Details in
+[docs/tailscale.md](docs/tailscale.md).
 
-The plugin ships a [Dockerfile](Dockerfile) with Debian, Node, Git/GitHub CLI,
-build tools, Python, bubblewrap, ripgrep, jq, pnpm, Pi, Codex and Claude Code. It
-contains no BB daemon, project files, enrollment state or credentials. The image
-is named by the Dockerfile's SHA-256 and reused within the Modal account. The
-first launch builds and publishes it automatically; later launches reuse it.
-Changing the Dockerfile creates a new image version for future machines. Modal
-also caches build layers. There is no project recipe, uploaded context,
-smoke-test gate or image promotion.
+## CLI
 
-Machine creation reports image preparation and allocation progress. Build failures
-surface on the machine launch and may be retried. Cancelling a launch prevents
-subsequent sandbox allocation; an image build already submitted to Modal can
-finish and remain cached. Shared standard images are not removed with a machine.
+    bb modal account inspect                   Test the configured Modal account
+    bb modal image show | set --file F | reset Read or change the Default Dockerfile
+    bb modal image build                       Build or reuse the saved image
+    bb modal sandbox run | exec | stop         Use a 30-minute debug sandbox
+    bb modal machine inspect HOST_ID           Show Modal compute and last snapshot
 
-Core prepares enrollment before allocation. As soon as the sandbox ID is known,
-the plugin awaits a durable resource checkpoint before bootstrap, so cancellation
-cleanup does not need to allocate or enroll again. Core installs the matching BB
-daemon on demand using Modal exec, enrolls the machine and waits for its connection.
-Restore uses the same bootstrap API, reusing an enrolled daemon from the snapshot when available.
-Bootstrap credentials travel through stdin and are never persisted in machine
-resources. Core owns machine access grants and runtime credential injection.
+Every command accepts `--json`. Machines can also be created with
+`bb machine create --provider modal-sandbox --json`, optionally with
+`{"preset":"Large","image":"Node 22"}`, and threads with
+`bb thread spawn --environment-provider modal-sandbox` (or
+`modal-sandbox-workspace` without a project). The same operations are typed
+RPCs in `modalRpcContract`. See [docs/debug-an-image.md](docs/debug-an-image.md)
+and the [agent skill](skills/modal-sandboxes/SKILL.md).
 
-Core clones the selected project and runs its `.bb-env-setup.sh`. Use that hook to
-install project dependencies and start services; failures remain visible in the
-launch logs. The hook must be idempotent because it runs again after filesystem
-restore. Environment teardown uses the core `.bb-env-teardown.sh` hook. Attached,
-user-maintained checkouts skip owned-environment hooks. `.worktreeinclude` does not
-apply to fresh clones; configure runtime files and secrets through core Machine
-environment settings.
+## Notes
 
-## Settings and commands
+- Built on bb's experimental machine and environment provider APIs, so a bb
+  update can require a plugin update.
+- The fork keeps upstream's provider ids and `bb modal` command so upstream
+  changes stay easy to port; see [CHANGELOG.md](CHANGELOG.md) for the upstream
+  commit it tracks.
 
-| Setting                  | Meaning                                                   |
-| ------------------------ | --------------------------------------------------------- |
-| `tokenId`, `tokenSecret` | Required Modal token, entered in secret settings.         |
-| `appName`                | Modal app, default `bb-sandboxes`.                        |
-| `idleMinutes`            | Pause after idle, default 15; 0 disables idle suspension. |
-| Sandbox size presets     | Named CPU and memory reservations; default 1 CPU, 2 GiB.  |
-| Images                   | Named Dockerfiles or existing Modal image IDs.            |
-
-Use `bb modal account inspect --json` to validate credentials
-without allocating resources. Create with
-`bb machine create --provider modal-sandbox --json`, or SDK
-`hosts.experimental_create({machineProviderId:"modal-sandbox",key})`. Machine creation
-accepts optional configured names in `{"preset":"Large","image":"Node 22"}`.
-With one or zero choices, the default applies and the composer shows no extra
-chip. Account inspection is also available through the
-plugin's typed `modalRpcContract` (`account.inspect`) and `sdk.plugins.callRpc`.
-See the [command reference](skills/modal-sandboxes/SKILL.md).
-
-## Lifecycle
-
-The idle pause defaults to 15 minutes and applies to existing machines without a
-reload. Compute lifetime is fixed at Modal's 24-hour sandbox maximum. Open
-terminals prevent idle pause. There is no automatic retention removal.
-
-Manual and idle pauses snapshot the filesystem before terminating compute. Core
-blocks new work, interrupts turns and closes terminals; the plugin stops the
-daemon, saves the filesystem and durably records the snapshot before termination.
-Core defers pause while persisted state ties a live thread launch or provisioning
-environment to the machine, or while project checkout setup is pending. Resume
-preserves host identity without rerunning setup. Interrupted turns are not replayed.
-
-There is no pre-expiry scheduler. A sandbox that stays active for its full
-24-hour lifetime stops without a guaranteed final snapshot. Changes
-since the last successful pause may be lost. Pause before the timeout to save work.
-Failed saves retain compute while it still exists.
-`bb modal machine inspect HOST_ID --json` exposes vendor state, expiry and the saved image. Missing
-compute never silently becomes an empty checkout or an older snapshot. A checkpoint
-from an interrupted planned suspension remains recoverable.
-
-Use `bb machine list --json` for core state and `bb modal machine inspect HOST_ID --json` for Modal diagnostics. The plugin RPC `machine.inspect` returns the same result. Remove explicitly with `bb machine remove MACHINE --yes`.
-Account identity remains pinned; restore the original account before lifecycle
-operations. Removal deletes private snapshots and compute, retaining the shared
-standard image. Removing lost compute can remain blocked on core checkout cleanup.
-
-## Prerequisites
-
-Modal credentials, a project Git remote and access to it, and a configured core
-server-access route reachable from the sandbox are required. Agent authentication
-is needed to run agent turns. Image builds and running machines incur Modal usage;
-this plugin does not provision anything merely by being installed or connected.
-
-## Logo and trademark
+### Logo and trademark
 
 The bundled `modal-logo.svg` is an unmodified copy of
 [`Modal-IconMark-Dark-OneColor.svg`](https://drive.google.com/file/d/1JvQGLrZsQvnpZu5DmUafxXPGHXDk6TsI/view),
-the web one-color icon mark in [Modal's current official brand
-assets](https://modal.com/brand). The light one-color file published beside it
-uses the same geometry; bb supplies the visible color through its icon mask.
+the web one-color icon mark in [Modal's official brand
+assets](https://modal.com/brand); bb supplies the visible color through its
+icon mask. Modal's brand-asset folder publishes no separate license or
+attribution file. Modal and its logo are trademarks of Modal Labs, Inc., and
+Modal's [terms](https://modal.com/legal/terms) reserve its intellectual-property
+rights. The mark is bundled only to identify the service this plugin integrates
+with; no license to reuse it separately is granted or implied.
 
-Modal's brand-asset folder publishes no separate license or attribution file.
-Modal and its logo are trademarks of Modal Labs, Inc., and Modal's
-[terms](https://modal.com/legal/terms) reserve its intellectual-property
-rights. The mark remains Modal's property and is bundled only to identify the
-service this plugin integrates with; no license to reuse it separately is
-granted or implied.
+## Development
 
-## Debug an image
+    npm install --legacy-peer-deps
+    npm run typecheck
+    npm test
+    bb plugin build
+    bb plugin install . --yes
 
-```sh
-bb modal image build --json
-bb modal sandbox run --json
-bb modal sandbox exec SANDBOX -- bash -lc 'node --version && which git'
-bb modal sandbox exec SANDBOX --json -- bash -lc 'exit 7'
-bb modal sandbox stop SANDBOX --json
-```
+## License
 
-Build uses the saved Dockerfile and the same account-wide image cache as machine
-creation. It returns the image ID and the final 65,536 characters of build logs
-when finished; failures include captured logs and the vendor error. Build logs
-are collected through Modal 0.10's gRPC middleware because its image builder does
-not forward them. This adapter is tied to the pinned vendor SDK. Output is not
-streamed to the CLI. An already submitted build can finish after CLI cancellation.
-
-Run builds or reuses that image and returns `sandboxId`, `imageId`, `expiresAt`
-and build `logs`. Debug sandboxes expire after 30 minutes, use Modal's default CPU
-and memory, and contain no injected BB credentials, daemon, project clone or setup
-hook. They are separate from BB Machines and do not snapshot. Files and running
-processes remain between exec calls until stop or expiry. Copy successful fixes
-into the Dockerfile, save it, and run a new sandbox to verify them.
-
-Exec passes arguments after `--` literally. Use `bash -lc` for shell expressions.
-Place BB's `--json` before `--`; command flags after it belong to the command.
-Commands have a 60-second timeout and output is capped at 128 KiB per stream with
-a truncation marker. Plain output preserves stdout/stderr and the command exit
-code; JSON returns `{exitCode,stdout,stderr}` with the same CLI exit status.
-Stopping is idempotent for known debug sandboxes. Exec/stop only accept sandboxes
-created by this plugin's debug workflow in the original Modal account; they
-cannot target arbitrary sandboxes or provider-managed machines. Stop removes
-compute without deleting the shared cached image. Expired IDs remain recognizable.
-
-SDK clients use `sdk.plugins.callRpc` with `modalRpcContract`: `image.build({})`,
-`sandbox.run({})`, `sandbox.exec({sandboxId,command})`, and
-`sandbox.stop({sandboxId})`. Build/run incur Modal usage.
-
-Allocation reconciliation removes tracking for sandboxes that Modal confirms are
-missing, including `SandboxWait` gRPC `NOT_FOUND` responses. Other failures retain
-the allocation and persist exponential retry delays from one minute to one hour
-per allocation, so plugin reloads do not restart rapid retries. Successful
-reconciliation resets the delay; other allocations continue to reconcile.
+MIT © Erik May (fork changes) and Michael Yong (bb upstream); see
+[LICENSE](LICENSE).

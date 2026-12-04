@@ -3,7 +3,8 @@
 Fork of bb's built-in Modal Sandbox plugin
 (`plugins/environment-modal-sandbox` in https://github.com/get-bb/bb). Keep the
 upstream shape so upstream changes stay easy to port; keep fork changes small
-and listed in `CHANGELOG.md` and the README's "What the fork changes".
+and listed in `CHANGELOG.md`; the README marks fork features "(fork)" and
+links reference detail in `docs/`.
 
 ## Fork changes
 

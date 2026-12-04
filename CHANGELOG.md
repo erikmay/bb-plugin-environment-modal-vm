@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.4.1 — 2026-12-03
+## 0.4.2 - 2026-12-04
+
+- README in the shared plugin schema; standard image, lifecycle, Tailscale
+  and image debugging moved to `docs/`.
+- Listing: shorter overview and keywords; screenshots retaken in light mode.
+
+## 0.4.1 - 2026-12-03
 
 - Tailnet join works with bb's Tailscale plugin alone: when Settings →
   Machines → Server URL is empty, the sandbox checks the first available private
@@ -8,7 +14,7 @@
   fills `machineServerUrl` only from the manual route, so a Tailscale-only
   setup without a manual route failed with "Set the bb server address machines use" (`server-url.ts`).
 
-## 0.4.0 — 2026-12-02
+## 0.4.0 - 2026-12-02
 
 - Requires bb 0.51 or later: `@get-bb/plugin-sdk` 0.6.216 (was 0.6.157),
   `engines.bb` `>=0.51`, `engines.bbPluginSdk` `>=0.6.216`. Rechecked against
@@ -25,14 +31,14 @@
   and `bugs` pointing at github.com/erikmay/bb-plugin-environment-modal-vm.
   The README installs from that repository.
 
-## 0.3.1 — 2026-12-02
+## 0.3.1 - 2026-12-02
 
 - Fix (also in upstream): saving sandbox presets or images stored the
   unchanged Default Dockerfile as a customization, so later plugin versions'
   bundled Dockerfile (e.g. a new Tailscale pin) no longer applied. Saving the
   bundled Dockerfile now clears the customization instead.
 
-## 0.3.0 — 2026-12-02
+## 0.3.0 - 2026-12-02
 
 - Tailscale: new settings `tailscaleOAuthClientId`,
   `tailscaleOAuthClientSecret` and `tailscaleTags` (same as the exe.dev
@@ -51,7 +57,7 @@
   images, uses the same pinned build instead of "latest".
 - Plugin name without "(fork)".
 
-## 0.2.0 — 2026-12-02
+## 0.2.0 - 2026-12-02
 
 - Forked from bb's built-in `environment-modal-sandbox` 0.1.0
   (get-bb/bb `4d7a9af`; last functional change `02239e9`, as shipped in

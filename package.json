@@ -1,15 +1,15 @@
 {
   "name": "bb-plugin-environment-modal-vm",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "type": "module",
-  "description": "bb plugin: run bb threads in Modal sandboxes, with or without a project, optionally on your tailnet (based on bb's built-in Modal Sandbox)",
+  "description": "bb plugin: run bb threads in Modal cloud sandboxes, with or without a project (a fork of bb's built-in Modal Sandbox).",
   "license": "MIT",
   "author": "Erik May (https://github.com/erikmay)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/erikmay/bb-plugin-environment-modal-vm.git"
   },
-  "homepage": "https://github.com/erikmay/bb-plugin-environment-modal-vm#readme",
+  "homepage": "https://github.com/erikmay/bb-plugin-environment-modal-vm",
   "bugs": {
     "url": "https://github.com/erikmay/bb-plugin-environment-modal-vm/issues"
   },
@@ -38,15 +38,12 @@
   },
   "keywords": [
     "bb-plugin",
-    "bb",
     "modal",
     "sandbox",
     "remote-machine",
-    "machine-provider",
-    "isolation",
+    "snapshots",
     "dockerfile",
-    "tailscale",
-    "snapshots"
+    "tailscale"
   ],
   "scripts": {
     "test": "vitest run --config vitest.config.ts",
