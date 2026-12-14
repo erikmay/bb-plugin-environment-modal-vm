@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-environment-modal-vm",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "type": "module",
   "description": "bb plugin: run bb threads in Modal cloud sandboxes, with or without a project (a fork of bb's built-in Modal Sandbox).",
   "license": "MIT",
