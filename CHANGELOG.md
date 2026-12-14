@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Requires bb ≥ 0.52 (plugin SDK ≥ 0.6.255); built against plugin SDK 0.6.321.
+
 ## 0.4.2 - 2026-12-04
 
 - README in the shared plugin schema; standard image, lifecycle, Tailscale

@@ -31,7 +31,7 @@ built-in Modal Sandbox plugin (`plugins/environment-modal-sandbox` in
 
 ## Requirements
 
-- bb ≥ 0.51, with bb's built-in Modal Sandbox plugin disabled: both use the
+- bb ≥ 0.52, with bb's built-in Modal Sandbox plugin disabled: both use the
   provider ids `modal-sandbox` / `modal-sandbox-workspace` and the `bb modal`
   command.
 - A Modal account and API token. Image builds and running sandboxes are billed

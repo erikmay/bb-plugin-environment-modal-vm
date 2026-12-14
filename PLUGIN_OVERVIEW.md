@@ -13,7 +13,7 @@ bb creates the sandbox, installs its daemon there and connects it back to your b
 
 ## Requirements
 
-- bb 0.51 or later, with bb's built-in Modal Sandbox plugin disabled.
+- bb 0.52 or later, with bb's built-in Modal Sandbox plugin disabled.
 - A Modal account and API token. Image builds and running sandboxes are billed as Modal usage.
 - A route from the sandbox to your bb server: a server URL, bb connect, or Tailscale (optional; needs a Tailscale account and an OAuth client).
 - Agent logins on the sandbox, for example bb's Account Pooler or an environment variable.

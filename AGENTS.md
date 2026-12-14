@@ -25,8 +25,8 @@ links reference detail in `docs/`.
   logged (`bb.log.warn`), so `bb plugin logs` shows them; bb logs only thrown
   failures.
 - `package.json`: own plugin id `environment-modal-vm` (bundled ids are
-  reserved), no workspace packages, SDK pinned to the running bb (0.6.216,
-  bb 0.51).
+  reserved), no workspace packages, `engines` pinned to the running bb (SDK 0.6.255,
+  bb 0.52); devDependency on the newest SDK from npm.
 - `package.json` `bb`/`bbMarketplace`/`keywords`, `PLUGIN_OVERVIEW.md`,
   `screenshots/`: the public marketplace listing (name "Modal Sandbox",
   category `cloud-and-remote`). Keep the description and overview in step.
