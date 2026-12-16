@@ -86,17 +86,29 @@ it("derives a valid Tailscale hostname from the machine key", () => {
   expect(tailnetHostname("x".repeat(100))).toHaveLength(63);
 });
 
+function requestUrl(input: Parameters<Fetch>[0]): string {
+  return typeof input === "string"
+    ? input
+    : input instanceof URL
+      ? input.toString()
+      : input.url;
+}
+
 describe("authKeyForJoin", () => {
   it("asks for a single-use, ephemeral, pre-approved, tagged, short-lived key", async () => {
     const fetchMock = vi.fn<Fetch>(async (url) =>
-      String(url).endsWith("/oauth/token")
+      requestUrl(url).endsWith("/oauth/token")
         ? Response.json({ access_token: "access" })
         : Response.json({ key: KEY }),
     );
     await expect(authKeyForJoin(TAILNET, { fetch: fetchMock })).resolves.toBe(
       KEY,
     );
-    const body = JSON.parse(String(fetchMock.mock.calls[1]![1]!.body));
+    const rawBody = fetchMock.mock.calls[1]![1]!.body;
+    expect(typeof rawBody).toBe("string");
+    const body: unknown = JSON.parse(
+      typeof rawBody === "string" ? rawBody : "",
+    );
     expect(body).toMatchObject({
       capabilities: {
         devices: {
@@ -120,8 +132,9 @@ describe("authKeyForJoin", () => {
       fetch: fetchMock,
     }).catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(Error);
-    expect((error as Error).message).toMatch(/HTTP 401/u);
-    expect((error as Error).message).not.toContain(TAILNET.clientSecret);
+    if (!(error instanceof Error)) throw new Error("Expected Error");
+    expect(error.message).toMatch(/HTTP 401/u);
+    expect(error.message).not.toContain(TAILNET.clientSecret);
   });
 });
 
@@ -137,11 +150,7 @@ describe("ensureTailnet", () => {
     );
     expect(authKey).not.toHaveBeenCalled();
     expect(calls).toHaveLength(1);
-    expect(calls[0]!.command.slice(0, 3)).toEqual([
-      "bash",
-      "-c",
-      SETUP_SCRIPT,
-    ]);
+    expect(calls[0]!.command.slice(0, 3)).toEqual(["bash", "-c", SETUP_SCRIPT]);
     expect(calls[0]!.command.slice(4)).toEqual([
       "https://bb.example.ts.net/",
       "bb.example.ts.net",
@@ -220,9 +229,10 @@ describe("Modal backend with a tailnet", () => {
         presets: [],
         images: [{ name: "Default", source: "image-id", imageId: "im-1" }],
       }),
-    } as unknown as ModalLaunchOptionsStore;
+      set: async (next) => next,
+    };
     const fetchMock = vi.fn<Fetch>(async (url) =>
-      String(url).endsWith("/oauth/token")
+      requestUrl(url).endsWith("/oauth/token")
         ? Response.json({ access_token: "access" })
         : Response.json({ key: KEY }),
     );

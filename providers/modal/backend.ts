@@ -343,7 +343,8 @@ export function createModalSandboxBackend(
         accountIdentity,
         appName: resolved.appName,
         cpu: selection.preset?.cpu ?? DEFAULT_SANDBOX_SIZE.cpu,
-        memoryMiB: selection.preset?.memoryMiB ?? DEFAULT_SANDBOX_SIZE.memoryMiB,
+        memoryMiB:
+          selection.preset?.memoryMiB ?? DEFAULT_SANDBOX_SIZE.memoryMiB,
         key: context.key,
         sandboxId: sandbox.sandboxId,
         snapshotImageId: null,
@@ -379,10 +380,8 @@ export function createModalSandboxBackend(
       const sandbox = await findSandbox(context.resource, resolved);
       if (sandbox === null) {
         requireRestorableSnapshot(context.resource);
-        return deletePendingSnapshots(
-          context.resource,
-          resolved,
-          context.checkpoint,
+        return deletePendingSnapshots(context.resource, resolved, (next) =>
+          context.checkpoint(next),
         );
       }
       context.report.step("Snapshotting the filesystem…");
@@ -416,7 +415,9 @@ export function createModalSandboxBackend(
       );
       const suspended = { ...checkpoint, sandboxId: null };
       await context.checkpoint(suspended);
-      return deletePendingSnapshots(suspended, resolved, context.checkpoint);
+      return deletePendingSnapshots(suspended, resolved, (next) =>
+        context.checkpoint(next),
+      );
     },
     async resume(context) {
       const resolved = await requireSettings();

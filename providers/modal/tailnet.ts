@@ -22,6 +22,10 @@ const TAILSCALE_SHA256 = {
 
 export type Fetch = typeof fetch;
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
 /**
  * A fresh auth key for one join: single use, ephemeral, pre-approved, tagged,
  * valid for five minutes. An agent runs in the sandbox as root and can read
@@ -52,9 +56,8 @@ export async function authKeyForJoin(
       `Tailscale refused the OAuth client (HTTP ${tokenResponse.status}). Check tailscaleOAuthClientId and tailscaleOAuthClientSecret.`,
     );
   }
-  const { access_token: accessToken } = (await tokenResponse.json()) as {
-    access_token?: unknown;
-  };
+  const tokenBody: unknown = await tokenResponse.json();
+  const accessToken = isRecord(tokenBody) ? tokenBody.access_token : undefined;
   if (typeof accessToken !== "string")
     throw new Error("Tailscale returned no OAuth access token.");
   const keyResponse = await fetchImpl(`${API}/tailnet/-/keys`, {
@@ -86,7 +89,8 @@ export async function authKeyForJoin(
       `Tailscale did not create an auth key (HTTP ${keyResponse.status}${detail}). The OAuth client needs the auth_keys scope and must own ${tailnet.tags.join(", ")}.`,
     );
   }
-  const { key } = (await keyResponse.json()) as { key?: unknown };
+  const keyBody: unknown = await keyResponse.json();
+  const key = isRecord(keyBody) ? keyBody.key : undefined;
   if (typeof key !== "string" || !key.startsWith("tskey-auth-")) {
     throw new Error("Tailscale returned no auth key.");
   }
@@ -96,8 +100,8 @@ export async function authKeyForJoin(
 /** Tailscale's own error message, e.g. ": invalid description" (never secrets). */
 async function apiMessage(response: Response): Promise<string> {
   try {
-    const body = (await response.json()) as { message?: unknown };
-    return typeof body.message === "string"
+    const body: unknown = await response.json();
+    return isRecord(body) && typeof body.message === "string"
       ? `: ${body.message.slice(0, 200)}`
       : "";
   } catch {

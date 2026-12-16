@@ -97,7 +97,8 @@ it("registers a non-Modal backend through the shared extension point", async () 
 });
 
 it("registers a projectless environment when the backend describes one", () => {
-  const backend = {
+  const executor = { exec: vi.fn(async () => ({ exitCode: 0 })) };
+  const backend: SandboxBackend<Inputs, Resource> = {
     definition: {
       id: "example-sandbox",
       displayName: "Example Sandbox",
@@ -110,7 +111,28 @@ it("registers a projectless environment when the backend describes one", () => {
       ephemeral: true,
       inputs: inputsSchema,
     },
-  } as unknown as SandboxBackend<Inputs, Resource>;
+    parseInputs: (value) => inputsSchema.parse(value),
+    parseResource: (value) => resourceSchema.parse(value),
+    allocationKey: (resource) => resource.key,
+    availability: async () => ({ status: "available" }),
+    validate: async () => ({ action: "accept" }),
+    async create(context) {
+      return {
+        resource: { key: context.key, instanceId: "example-1" },
+        executor,
+      };
+    },
+    async reconcileCleanup() {},
+    async suspend(context) {
+      return context.resource;
+    },
+    async resume(context) {
+      return { resource: context.resource, executor };
+    },
+    async remove() {},
+    displayName: ({ hostId }) => `Example ${hostId}`,
+    close() {},
+  };
   const { bb, harness } = createFakePluginHost({ pluginId: "test-plugin" });
 
   registerSandboxBackend(bb, backend, {
@@ -134,7 +156,8 @@ it("registers a projectless environment when the backend describes one", () => {
 });
 
 it("logs failed creates and removals so bb plugin logs shows them", async () => {
-  const backend = {
+  const executor = { exec: vi.fn(async () => ({ exitCode: 0 })) };
+  const backend: SandboxBackend<Inputs, Resource> = {
     definition: {
       id: "example-sandbox",
       displayName: "Example Sandbox",
@@ -147,13 +170,25 @@ it("logs failed creates and removals so bb plugin logs shows them", async () => 
     },
     parseInputs: (value: unknown) => inputsSchema.parse(value),
     parseResource: (value: unknown) => resourceSchema.parse(value),
+    allocationKey: (resource) => resource.key,
+    availability: async () => ({ status: "available" }),
+    validate: async () => ({ action: "accept" }),
     async create() {
       throw new Error("quota exceeded");
+    },
+    async reconcileCleanup() {},
+    async suspend(context) {
+      return context.resource;
+    },
+    async resume(context) {
+      return { resource: context.resource, executor };
     },
     async remove() {
       throw new Error("vendor unavailable");
     },
-  } as unknown as SandboxBackend<Inputs, Resource>;
+    displayName: ({ hostId }) => `Example ${hostId}`,
+    close() {},
+  };
   const { bb, harness } = createFakePluginHost({ pluginId: "test-plugin" });
   registerSandboxBackend(bb, backend, {
     now: () => 1,

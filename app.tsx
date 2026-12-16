@@ -89,7 +89,12 @@ function ModalOptionItem({
 function ModalMachineInputsControl({
   value,
   onChange,
-}: PluginMachineProviderInputsProps) {
+}: {
+  value: PluginMachineProviderInputsProps["value"];
+  onChange: (
+    next: Parameters<PluginMachineProviderInputsProps["onChange"]>[0],
+  ) => void;
+}) {
   const rpc = useRpc<typeof modalRpcContract>();
   const selectedPresetName = selectedName(value, "preset");
   const selectedImageName = selectedName(value, "image");

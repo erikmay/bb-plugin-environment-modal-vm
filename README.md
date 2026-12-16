@@ -66,15 +66,15 @@ empty). Check the connection with `bb modal account inspect`. To go back:
 
 ## Settings
 
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `tokenId` | – | Token id half of a Modal API token (secret) |
-| `tokenSecret` | – | Token secret half of the same token (secret) |
-| `appName` | `bb-sandboxes` | Modal app the sandboxes are created in |
-| `idleMinutes` | `15` | Snapshot and stop after this many idle minutes; 0 keeps it running until Modal's 24-hour limit |
-| `tailscaleOAuthClientId` | empty | Optional Tailscale OAuth client for the tailnet join |
-| `tailscaleOAuthClientSecret` | empty | Its secret, `tskey-client-…` (secret) |
-| `tailscaleTags` | `tag:bb-sandbox` | Comma-separated tags every sandbox joins with |
+| Setting                      | Default          | Meaning                                                                                        |
+| ---------------------------- | ---------------- | ---------------------------------------------------------------------------------------------- |
+| `tokenId`                    | –                | Token id half of a Modal API token (secret)                                                    |
+| `tokenSecret`                | –                | Token secret half of the same token (secret)                                                   |
+| `appName`                    | `bb-sandboxes`   | Modal app the sandboxes are created in                                                         |
+| `idleMinutes`                | `15`             | Snapshot and stop after this many idle minutes; 0 keeps it running until Modal's 24-hour limit |
+| `tailscaleOAuthClientId`     | empty            | Optional Tailscale OAuth client for the tailnet join                                           |
+| `tailscaleOAuthClientSecret` | empty            | Its secret, `tskey-client-…` (secret)                                                          |
+| `tailscaleTags`              | `tag:bb-sandbox` | Comma-separated tags every sandbox joins with                                                  |
 
 The plugin page also has **Sandbox sizes** (named CPU and memory presets;
 without one, sandboxes reserve 1 CPU and 2 GiB) and **Images** (the bundled
@@ -144,10 +144,9 @@ with; no license to reuse it separately is granted or implied.
 
 ## Development
 
-    npm install --legacy-peer-deps
-    npm run typecheck
-    npm test
-    bb plugin build
+    pnpm install
+    pnpm check
+    pnpm build
     bb plugin install . --yes
 
 ## License

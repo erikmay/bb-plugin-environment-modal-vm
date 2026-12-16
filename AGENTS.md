@@ -36,15 +36,24 @@ links reference detail in `docs/`.
 ## Working on it
 
 ```sh
-npm install --legacy-peer-deps
-npm run typecheck && npm test
-npm run build && bb plugin reload environment-modal-vm
+pnpm install
+pnpm check       # format, type-aware lint, TypeScript 7 typecheck, Vitest, changeset check
+pnpm format      # format with upstream-aligned oxfmt (printWidth: 80, sortPackageJson: false)
+pnpm typecheck   # tsc --noEmit
+pnpm test        # vp test
+pnpm build       # bb plugin build
+pnpm types       # bb plugin types
 ```
 
-To check end to end: start a thread with "No project" + "Modal Sandbox", let
-the agent run `hostname; pwd`, pause and resume (`bb machine suspend|resume`),
-archive it and confirm the machine is gone (`bb machine list`). Creating
-sandboxes costs Modal usage.
+For marketplace preflight, run `bb plugin publish --check`. To reload a local
+install after building: `bb plugin reload environment-modal-vm`.
+
+Never push, tag, create a `.changeset/*.md` release file, run marketplace
+publication commands, or create test threads on the live bb server unless
+explicitly asked. To check end to end when explicitly asked: start a thread with
+"No project" + "Modal Sandbox", let the agent run `hostname; pwd`, pause and
+resume (`bb machine suspend|resume`), archive it and confirm the machine is gone
+(`bb machine list`). Creating sandboxes costs Modal usage.
 
 ## Storage
 
@@ -69,12 +78,14 @@ download or export, not for settings.
 
 ## Releasing
 
-Bump `package.json` (minor for features, patch for fixes) with a
-`CHANGELOG.md` section, run typecheck, tests, `bb plugin build` and
-`bb plugin publish --check`, then tag `vX.Y.Z` on the release commit. The
-marketplace reads the listing from the highest `v` tag of
-`github.com/erikmay/bb-plugin-environment-modal-vm` (topic `bb-plugin`).
-Never move a tag.
+Releases use Changesets (`.changeset/README.md`). Everyday changes land on
+`main` and are verified by CI (`ci.yml`). Releases trigger **only** when a
+`.changeset/<kebab-name>.md` file lands on `main` and CI passes (`release.yml`
+bumps `package.json`, updates `CHANGELOG.md`, tags `vX.Y.Z`, and creates a
+GitHub Release). Before releasing, run `pnpm check`, `pnpm build`, and
+`bb plugin publish --check`. The marketplace reads the listing from the highest
+`v` tag of `github.com/erikmay/bb-plugin-environment-modal-vm` (topic
+`bb-plugin`). Never move a tag.
 
 ## Syncing with upstream
 
@@ -82,4 +93,6 @@ Never move a tag.
    against the commit in `CHANGELOG.md`.
 2. Port changes; re-vendor registry items the way bb's
    `scripts/check-plugin-forks.mjs` does (`scripts/lib/plugin-fork.mjs`).
-3. After a bb upgrade: `bb plugin types`, `npm install`, fix typecheck.
+   Formatting stays aligned with upstream `get-bb/bb` (`printWidth: 80`,
+   `sortPackageJson: false`).
+3. After a bb upgrade: `pnpm types`, `pnpm install`, `pnpm check`.

@@ -4,7 +4,8 @@ import { readStandardImage } from "../../standard-image.js";
 import { ensureModalImage } from "./image.js";
 
 const vendor = vi.hoisted(() => ({
-  options: vi.fn(),
+  options:
+    vi.fn<(options: ConstructorParameters<typeof ModalClient>[0]) => void>(),
   lookup: vi.fn(),
   app: vi.fn(),
   registry: vi.fn(),
@@ -16,7 +17,7 @@ const vendor = vi.hoisted(() => ({
 vi.mock("modal", () => ({
   NotFoundError: class extends Error {},
   ModalClient: class {
-    constructor(options: unknown) {
+    constructor(options: ConstructorParameters<typeof ModalClient>[0]) {
       vendor.options(options);
     }
     apps = { fromName: vendor.app };
@@ -131,8 +132,7 @@ it("does not start cancelled builds and saves a completed shared image when canc
 it("captures build output without swallowing unary API responses", async () => {
   const input = request();
   await ensureModalImage(credentials, input);
-  const options: NonNullable<ConstructorParameters<typeof ModalClient>[0]> =
-    vendor.options.mock.calls[0]![0];
+  const options = vendor.options.mock.calls[0]![0]!;
   const middleware = options.grpcMiddleware![0]!;
   const unary = middleware(
     {
@@ -146,6 +146,7 @@ it("captures build output without swallowing unary API responses", async () => {
       responseStream: false,
       request: {},
       next: async function* () {
+        yield* [];
         return { appId: "app-1" };
       },
     },

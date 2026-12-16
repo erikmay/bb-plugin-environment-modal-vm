@@ -25,9 +25,9 @@ it("drops obsolete expiration metadata while retaining current snapshot recovery
     "cpu",
     "memoryMiB",
     "snapshotSandboxId",
-  ]) {
-    const incomplete = { ...resource };
-    delete incomplete[field as keyof typeof incomplete];
+  ] as const) {
+    const incomplete: Partial<typeof resource> = { ...resource };
+    delete incomplete[field];
     expect(() => readModalMachineResource(incomplete)).toThrow();
   }
   expect(readModalMachineResource({ ...resource, version: 5 })).toEqual(

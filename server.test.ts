@@ -309,12 +309,11 @@ describe("Modal machine provider", () => {
     expect(second).toEqual(first);
     expect(harness.backend.creates).toHaveLength(1);
     expect(harness.bootstrap).toHaveBeenCalledTimes(2);
-    expect(harness.bootstrap).toHaveBeenLastCalledWith({
-      key: "modal-machine-key",
-      executor: { exec: expect.any(Function) },
-      report,
-      signal: expect.any(AbortSignal),
-    });
+    const lastBootstrap = harness.bootstrap.mock.lastCall?.[0];
+    expect(lastBootstrap?.key).toBe("modal-machine-key");
+    expect(typeof lastBootstrap?.executor.exec).toBe("function");
+    expect(lastBootstrap?.report).toBe(report);
+    expect(lastBootstrap?.signal).toBeInstanceOf(AbortSignal);
     expect(log.mock.calls.flat().join("")).toContain(
       "Modal sandbox sandbox-1 uses image im-standard",
     );
@@ -462,7 +461,7 @@ describe("Modal machine provider", () => {
       }
       const controller = new AbortController();
       if (phase === "create") {
-        const create = test.backend.backend.create;
+        const create = test.backend.backend.create.bind(test.backend.backend);
         vi.spyOn(test.backend.backend, "create").mockImplementationOnce(
           async (request) => {
             const sandbox = await create(request);
@@ -471,7 +470,9 @@ describe("Modal machine provider", () => {
           },
         );
       } else {
-        const fromName = test.backend.backend.fromName;
+        const fromName = test.backend.backend.fromName.bind(
+          test.backend.backend,
+        );
         vi.spyOn(test.backend.backend, "fromName").mockImplementationOnce(
           async (appName, name) => {
             const sandbox = await fromName(appName, name);
@@ -573,7 +574,7 @@ describe("Modal machine provider", () => {
       try {
         const context = createContext();
         await test.provider.create(context);
-        const list = test.backend.backend.listByKey;
+        const list = test.backend.backend.listByKey.bind(test.backend.backend);
         const lookup = vi.spyOn(test.backend.backend, "listByKey");
         if (failure === "enumeration")
           lookup.mockImplementationOnce(async function* (key) {
@@ -632,12 +633,11 @@ describe("Modal machine provider", () => {
       ...lifecycleContext,
       resource: suspended.resource,
     });
-    expect(harness.bootstrap).toHaveBeenLastCalledWith({
-      key: "modal-machine-key",
-      executor: { exec: expect.any(Function) },
-      report,
-      signal: lifecycleContext.signal,
-    });
+    const resumedBootstrap = harness.bootstrap.mock.lastCall?.[0];
+    expect(resumedBootstrap?.key).toBe("modal-machine-key");
+    expect(typeof resumedBootstrap?.executor.exec).toBe("function");
+    expect(resumedBootstrap?.report).toBe(report);
+    expect(resumedBootstrap?.signal).toBe(lifecycleContext.signal);
     expect(JSON.stringify(harness.backend.creates)).not.toContain(
       "contributedEnv",
     );
@@ -975,10 +975,9 @@ it("refuses an older snapshot when running compute disappears unexpectedly", asy
 
 it("does not pin the bundled Dockerfile when saving launch options", async () => {
   const test = await setup();
-  const options = (await test.harness.behavior.callRpc(
-    "launch.options",
-    {},
-  )) as { presets: unknown[]; images: unknown[] };
+  const options = modalLaunchOptionsSchema.parse(
+    await test.harness.behavior.callRpc("launch.options", {}),
+  );
   await test.harness.behavior.callRpc("image.set", {
     dockerfile: "FROM node:22-bookworm-slim\nRUN echo custom\n",
   });
@@ -989,9 +988,13 @@ it("does not pin the bundled Dockerfile when saving launch options", async () =>
   expect(
     await test.harness.behavior.callRpc("image.definition", {}),
   ).toMatchObject({ customized: false });
+  const defaultImage = options.images[0];
+  if (defaultImage?.source !== "dockerfile") {
+    throw new Error("Expected bundled Default Dockerfile image");
+  }
   expect(
     await test.harness.behavior.callRpc("image.set", {
-      dockerfile: (options.images[0] as { dockerfile: string }).dockerfile,
+      dockerfile: defaultImage.dockerfile,
     }),
   ).toMatchObject({ customized: false });
 });
@@ -1205,14 +1208,15 @@ describe("modal CLI surface", () => {
     expect(commandHelp.exitCode).toBe(0);
     expect(commandHelp.stdout).toContain("bb modal image set --file <PATH>");
 
-    expect(
-      await test.harness.behavior.runCli(["sandbox", "exec", "sandbox-1"]),
-    ).toMatchObject({
-      exitCode: 1,
-      stderr: expect.stringContaining(
-        "bb modal sandbox exec requires a command after --",
-      ),
-    });
+    const execResult = await test.harness.behavior.runCli([
+      "sandbox",
+      "exec",
+      "sandbox-1",
+    ]);
+    expect(execResult.exitCode).toBe(1);
+    expect(execResult.stderr).toContain(
+      "bb modal sandbox exec requires a command after --",
+    );
   });
 
   it("reports a usage failure as a JSON envelope when the invocation carries --json", async () => {
@@ -1494,7 +1498,7 @@ describe("Modal allocation tracking", () => {
     await h.provider.create(createContext("first"));
     await h.provider.create(createContext("second"));
     h.backend.states[1]!.terminated = true;
-    const original = h.backend.backend.fromId;
+    const original = h.backend.backend.fromId.bind(h.backend.backend);
     vi.spyOn(h.backend.backend, "fromId").mockImplementation(async (id) => {
       if (id === "sandbox-1") throw new Error("lookup unavailable");
       return original(id);
@@ -1514,7 +1518,7 @@ describe("Modal allocation tracking", () => {
     await h.provider.create(createContext("first"));
     await h.provider.create(createContext("second"));
     h.backend.states[1]!.terminated = true;
-    const original = h.backend.backend.fromId;
+    const original = h.backend.backend.fromId.bind(h.backend.backend);
     let failing = true;
     const lookup = vi
       .spyOn(h.backend.backend, "fromId")
@@ -1556,7 +1560,7 @@ describe("Modal allocation tracking", () => {
 
   it("rediscovers allocation after create loses its response and prunes it after termination", async () => {
     const h = await setup();
-    const original = h.backend.backend.create;
+    const original = h.backend.backend.create.bind(h.backend.backend);
     vi.spyOn(h.backend.backend, "create").mockImplementationOnce(
       async (request) => {
         await original(request);
