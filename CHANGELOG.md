@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.4 - 2026-12-27
+
+### Patch Changes
+
+- Upgrade default Modal sandbox Dockerfile base image to `node:26.15.1-bookworm-slim`, bump `engines.node` to `>=26.15.1`, and update `@types/node` to `^26.6.12`.
+
 ## 0.4.3 - 2026-12-14
 
 - Requires bb ≥ 0.52 (plugin SDK ≥ 0.6.255); built against plugin SDK 0.6.321.
