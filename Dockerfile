@@ -1,5 +1,5 @@
 # Debian with Node.js and npm, pinned for reproducible machine images.
-FROM node:22.19.0-bookworm-slim@sha256:4a4884e8a44826194dff92ba316264f392056cbe243dcc9fd3551e71cea02b90
+FROM node:26.15.1-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214
 
 # Git/GitHub access, HTTP and JSON tools, fast search, and native build support.
 RUN apt-get update \

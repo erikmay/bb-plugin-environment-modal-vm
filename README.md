@@ -116,7 +116,7 @@ kernel mode, so `tailscaled` uses userspace networking with a local
 
 Every command accepts `--json`. Machines can also be created with
 `bb machine create --provider modal-sandbox --json`, optionally with
-`{"preset":"Large","image":"Node 22"}`, and threads with
+`{"preset":"Large","image":"Node 26"}`, and threads with
 `bb thread spawn --environment-provider modal-sandbox` (or
 `modal-sandbox-workspace` without a project). The same operations are typed
 RPCs in `modalRpcContract`. See [docs/debug-an-image.md](docs/debug-an-image.md)
